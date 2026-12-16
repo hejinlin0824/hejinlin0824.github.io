@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b7187"><meta name="description" content="在晴港掷骰抢店，合并连锁。人机、同屏、两人联机，随时开启一局海岛生意。">
+<title>晴港大亨 · 浪花游戏厅</title>
+<link rel="icon" href="../../mark.svg"><link rel="stylesheet" href="play.css">
+</head>
+<body>
+<main id="title">
+<header><a href="../../"><img src="../../mark.svg" alt="">游戏厅</a><div><button data-do="stats">成就</button><button data-do="help">怎么玩</button><button data-do="sound" aria-label="声音"></button></div></header>
+<section id="postcard"><div id="painting"><canvas id="harbour" width="960" height="720" role="img" aria-label="晴港明信片"></canvas><div class="logo"><span>S U N N Y　 H A R B O R</span><h1>晴港大亨</h1></div></div>
+<div id="menu">
+ <div class="greet"><canvas data-face="0" width="128" height="128"></canvas><div><small>船长手册　/　01</small><h2>今天，谁是首富？</h2></div></div>
+ <div id="resume"></div>
+ <button class="mode yellow" data-do="quick"><i data-ico="dice"></i><span>快速开局<small>一人对两位电脑 · 10 轮</small></span><b>▶</b></button>
+ <button class="mode" data-do="solo"><i data-ico="flag"></i><span>自选人机<small>3 座海湾 · 3 档难度</small></span><b>›</b></button>
+ <button class="mode" data-do="local"><i data-ico="crew"></i><span>同屏对战<small>2–4 人 · 轮流操作</small></span><b>›</b></button>
+ <button class="mode teal" data-do="online"><i data-ico="wifi"></i><span>好友联机<small>2 人 · 房间码或手动配对</small></span><b>›</b></button>
+ <button class="daily" data-do="daily"></button>
+</div></section>
+</main>
+<main id="play" hidden>
+<header id="bar"></header>
+<div class="arena">
+ <section id="map"><canvas id="board" width="1000" height="882" role="img" aria-label="环岛棋盘，点击地块查看详情。也可从资产打开全部商铺。"></canvas><div id="mapInfo"></div></section>
+ <div id="roster"></div>
+ <section id="turn"></section>
+ <button id="feed" data-do="log"></button>
+ <nav id="dock"></nav>
+</div>
+</main>
+<dialog id="pop"></dialog><div id="flash" role="status" aria-live="polite"></div>
+<noscript>请启用 JavaScript 后重新打开游戏。</noscript>
+<script type="module" src="./play.mjs"></script>
+</body></html>
