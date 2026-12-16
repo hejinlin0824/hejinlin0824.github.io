@@ -1,10 +1,27 @@
-// Offline scope: this game only, never the rest of the collection.
-const ver='tide.harbor.v1.0.0';
-const list=['./','./index.html','./play.css','./play.mjs','./logic.mjs','./art.mjs','./net.mjs','../../mark.svg'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(ver).then(c=>c.addAll(list))));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('tide.harbor.')&&k!==ver).map(k=>caches.delete(k))))));
+// Update caches as a complete release. Network-first HTML discovers newer sites.
+const name='tide.harbor.v1.1.0-berth';
+const index=new URL('./index.html',self.registration.scope).href;
+const entry=new URL('./',self.registration.scope).href;
+const items=['./index.html','./play.css?v=1.1.0','./academy.css?v=1.1.0-berth',
+  './play.mjs?v=1.1.0','./logic.mjs','./art.mjs','./net.mjs','./academy.mjs',
+  './curriculum.mjs','./market.mjs','../../mark.svg'];
+const urls=new Set(items.map(url=>new URL(url,self.registration.scope).href));
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+  const cache=await caches.open(name);
+  await cache.addAll([...urls].map(url=>new Request(url,{cache:'reload'})));
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  await Promise.all((await caches.keys()).filter(key=>key.startsWith('tide.harbor.')&&key!==name).map(key=>caches.delete(key)));
+  await self.clients.claim();
+})()));
 self.addEventListener('fetch',e=>{
- const req=e.request;
- if(req.method!=='GET'||!list.some(x=>new URL(x,self.registration.scope).href===req.url))return;
- e.respondWith(caches.open(ver).then(async c=>(await c.match(req))||fetch(req)));
+  const req=e.request;
+  if(req.method!=='GET')return;
+  if(req.mode==='navigate'&&(new URL(req.url).pathname===new URL(entry).pathname||new URL(req.url).pathname===new URL(index).pathname)){
+    e.respondWith(fetch(req).catch(()=>caches.open(name).then(c=>c.match(index))));
+  }else if(urls.has(req.url)){
+    e.respondWith(caches.open(name).then(async c=>(await c.match(req))||fetch(req)));
+  }
 });
+

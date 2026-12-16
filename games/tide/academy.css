@@ -1,0 +1,121 @@
+/* 1.1 · The practice dock: same map and economy, one decision at a time. */
+.sr-learn{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.trainingEntry{border-style:solid}.trainingEntry .learnSeal{background:#fff6d5;border:1px solid #e7b747;border-radius:10px;transform:rotate(-5deg);font-size:25px;color:#173953;flex:none}.trainingEntry.replay{border-color:#318f83;background:#e5f8eb;box-shadow:0 3px #285d64}.practiceSkip{padding:5px 8px;min-height:37px;font-size:14px;align-self:center;text-decoration:underline;text-underline-offset:3px;color:#225365}.greet h2{white-space:normal}
+#academy{max-width:1290px;margin:auto;padding:15px 0 25px;--academy-border:#143950;--academy-blue:#edf9f0;--academy-accent:#ffcf58}
+.academyHeader{width:100%;min-height:51px}.academyHeader>div:first-child{gap:10px}.academyHeader img{width:46px;height:46px;filter:drop-shadow(0 3px #1c647d38)}.academyHeader b{display:block;font-size:22px;font-weight:950;line-height:1.2}.academyHeader small{font-size:12px;line-height:1.35;color:#12555f;font-weight:750}.academyHeader .learnUtility{border-radius:12px;padding:6px 12px;min-height:44px;box-shadow:0 3px var(--academy-border);font-size:14px}.academyHeader .exit{background:#e8fcf1}
+.academyTrack{list-style:none;margin:13px 0 15px;padding:7px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#0f4e69;border:2.5px solid #143950;box-shadow:0 4px #143950;gap:6px;border-radius:16px}
+.academyTrack li{display:flex;justify-content:center;align-items:center;gap:7px;min-height:40px;padding:4px 3px;font-weight:850;color:#d8eff8;border-radius:9px;line-height:1.1;font-size:14px;white-space:nowrap}
+.academyTrack .stepmark{display:grid;place-items:center;width:23px;height:23px;border:1px solid #7fb6c7;border-radius:50%;color:#e7f5f6;background:#1c607a;font-size:13px;font-weight:900;flex:none}
+.academyTrack li.on{color:#26384d;background:#ffdf80;box-shadow:0 2px #c58529,inset 0 2px #ffffff88}.academyTrack li.on .stepmark{background:#163c55;border-color:#163c55;color:#ffefa7}.academyTrack li.checked{color:#defce8;background:#1b6e80}.academyTrack li.checked .stepmark{color:#194b58;background:#b2f0d0;border-color:#82dbb2}
+.academyGrid{display:grid;align-items:stretch;grid-template-columns:minmax(0,1.42fr) minmax(360px,1fr);gap:18px}
+.academyBoard{display:flex;flex-direction:column;min-width:0;background:#1b7590;border:2.5px solid #143950;border-radius:21px;overflow:hidden;box-shadow:0 4px #143950}
+.academyRoster{display:grid;grid-template-columns:1fr 1fr;padding:8px;gap:8px;background:#d6f6e9}
+.academyBalance{min-width:0;display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid #96bdb9;border-radius:12px;background:#f8fff7;color:#183950}
+.academyBalance.plays{border-color:#d8952f;background:#fff0b9;box-shadow:inset 0 0 0 1px #d8952f}.academyBalance canvas{width:38px;height:37px;flex:none}
+.academyBalance b{display:block;font-size:15px;line-height:1.2}.academyBalance small{font-size:12px;line-height:1.25;font-weight:780;color:#6f4b23}.academyBalance strong{margin-left:auto;display:flex;align-items:center;font-size:clamp(17px,2vw,25px);gap:3px;white-space:nowrap}.academyBalance svg{font-size:.75em}
+.academyCanvas{flex:1;display:grid;place-items:center;background:repeating-linear-gradient(125deg,#ffffff0c 0 9px,transparent 9px 21px)}
+.academyCanvas>canvas{display:block;width:min(100%,700px);height:auto;max-width:100%;touch-action:manipulation}
+#academy:is([data-stage=compare],[data-stage=exam]) .academyCanvas>canvas{cursor:pointer}
+.academyDesk{display:flex;flex-direction:column;gap:15px;min-width:0;padding:clamp(16px,2.2vw,34px);border:2.5px solid #143950;border-radius:21px;background:radial-gradient(#b5a46019 .8px,transparent .8px),#fff8e6;background-size:10px 10px;box-shadow:0 4px #143950;justify-content:center;position:relative}
+.lessonStory{display:grid;gap:10px}.lessonTitle{display:flex;align-items:center;gap:13px;text-wrap:balance}.lessonTitle canvas{width:64px;height:64px;flex:none}.lessonTitle>div{min-width:0}.lessonTitle b{font-size:14px;letter-spacing:.03em;color:#85551d}.lessonTitle h2{font-size:clamp(23px,3vw,35px);line-height:1.2;text-wrap:balance;outline:none;margin-top:4px;color:#143954;font-weight:950}.lessonHint{line-height:1.58;font-size:16px;font-weight:600;color:#40555d;text-wrap:pretty}
+.lessonFooter{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:1px}.learnAction,.learnSecondary{border:2px solid #143950;border-radius:13px;min-height:52px;padding:7px 13px;font-weight:900;font-size:18px;box-shadow:0 4px #143950,inset 0 3px #ffffff7c}.learnAction{flex:1 1 auto;background:linear-gradient(#ffe282,#ffc344);color:#19374e}.learnAction:disabled{opacity:1;background:#eeeade;color:#596765;box-shadow:0 3px #789293;border-color:#789293;cursor:default}.learnSecondary{font-size:15px;background:#f6fff3;flex:1 1 auto}.learnWaiting{font-size:18px;letter-spacing:6px;color:#1c7483;font-weight:900;padding:10px 0}
+.learnMetrics{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}.learnStat{min-height:64px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;min-width:0;background:#f7ecd1;border:1px solid #ddcea0;border-radius:10px;font-size:16px}.learnStat small{color:#5c5241;font-weight:700;font-size:13px;white-space:nowrap}.learnStat b{font-size:clamp(15px,2vw,24px);white-space:nowrap;color:#183853}.learnStat.gain{background:#e5f6dd;border-color:#b9daba}.learnStat.gain b{color:#117147}.learnStat.shortfall{background:#ffe3d6;border-color:#ed9f82}.learnStat.shortfall b{color:#a33c20}
+.lessonReward{display:flex;align-items:center;gap:15px;padding:10px 12px;border:1.5px solid #d9a946;border-radius:13px;background:#ffefb4;color:#71461c;animation:reward-in .36s cubic-bezier(.19,.89,.25,1.19)}
+.lessonReward>div{display:flex;align-items:center;gap:5px;font-size:36px;line-height:1;color:#965319;white-space:nowrap}.lessonReward svg{width:33px;height:33px}.lessonReward span{font-size:16px;font-weight:850}.lessonReward small{font-size:13px;margin-top:3px;color:#605136}
+@keyframes reward-in{from{transform:scale(.93);opacity:.5}to{transform:none;opacity:1}}
+.routeMini{padding:10px 12px;background:#e4f4e9;border:1px dashed #72a493;border-radius:11px;font-weight:800;display:flex;gap:11px;justify-content:center;align-items:center;color:#13596d}
+.routeMini span:nth-child(2){color:#559a8d;font-size:1.15em;letter-spacing:3px}
+.offerGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.offerTile{text-align:left;width:100%;min-width:0;padding:0 8px 8px;display:flex;flex-direction:column;border-radius:13px;background:#fffdfa;border:2px solid #557687;box-shadow:0 3px #557687;overflow:hidden;font-size:14px;white-space:nowrap}
+.offerTile[aria-pressed=true]{border-color:#805913;box-shadow:0 3px #8e6219,inset 0 0 0 2px #edbe53;background:#fffaeb}
+.offerTop{display:flex;align-items:center;gap:3px;padding:3px;margin:0 -8px 4px;background:var(--band);width:calc(100% + 16px);min-height:46px}
+.offerTop canvas{width:44px;height:41px;flex:none}.offerTop b{font-size:17px;line-height:1.2;color:#183850}.offerTop small{font-size:11px;line-height:1.35;color:#194a57;font-weight:750}.offerTop i{width:19px;height:19px;border-radius:50%;border:1.6px solid #204963;flex:none;margin:0 4px 0 auto;background:#fff5d3;color:#193953;display:grid;place-items:center;font-size:13px}
+.offerRead{width:100%;padding:2px 1px;display:grid;gap:3px;color:#4a6067}.offerRead>span{width:100%;display:flex;justify-content:space-between;align-items:center;gap:2px;font-size:13px;line-height:1.25}.offerRead b{color:#173d51;font-size:16px}.offerRead span+span b{color:#15764e}
+.offerCash{display:flex;align-items:center;justify-content:space-between;gap:2px;margin-top:4px;width:100%;padding:4px 3px 0;border-top:1px dashed #ccd4cd;color:#274758;font-size:13px}.offerCash strong{font-size:20px;line-height:1.15}.offerBand{margin-top:5px;align-self:flex-start;border-radius:6px;background:#fff3ca;border:1px solid #dec286;padding:2px 5px;font-size:12px;color:#785518}
+.choiceNote{border-radius:9px;padding:7px 9px;color:#2d605a;background:#e9f2dd;font-size:14px;line-height:1.42;font-weight:650}
+.testBill{display:flex;align-items:center;gap:5px;border:1px solid #f4ab82;background:#fff0df;border-radius:10px;color:#633e31;padding:2px 7px;font-size:14px}.testBill canvas{width:34px;height:30px;flex:none}.testBill strong{margin-left:auto;color:#983819;font-size:21px}
+#academy:is([data-stage=compare],[data-stage=exam]) .academyTrack .checked{opacity:.9}
+
+/* Regular play: a turn reads in the same order as a practice decision. */
+#bar .acting{font-weight:850;color:#f5fff9;border-radius:12px;background:#186f80;box-shadow:inset 0 0 0 1px #c5ffffa6;padding:6px 10px;white-space:nowrap;font-size:14px}
+#bar .acting.isMine{color:#3e381d;background:#fff1ae;box-shadow:inset 0 0 0 1px #c99b31}
+#turn .turnbox{gap:9px}
+.turnhead b.actNow{color:#166754;font-weight:900}
+.turnhead b.waitingFor{color:#2d6373;font-weight:800}
+.turnhead b .turnDot{display:inline-block;width:8px;height:8px;background:#137756;border-radius:50%;margin-right:6px}
+.waitingFor .turnDot{background:#2c7283!important}
+.answers .btn.go{flex:2 1 auto}.answers .btn{flex:1 1 auto}
+#turn .briefDeal,.inside .briefDeal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:1px 0;margin:0}
+.briefDeal div{border:1px solid #d6cfac;border-radius:8px;background:#f9efd7;text-align:center;padding:5px 2px;min-width:0}
+.briefDeal div:nth-child(2){background:#edf6dd;border-color:#d0dfbc}.briefDeal div.cashRisk{background:#ffe4d8;border-color:#ebb69b}
+.briefDeal small{font-size:12px;color:#4a5959}.briefDeal b{font-size:18px;color:#193750;white-space:nowrap}
+.dealHint{font-size:14px;font-weight:650;color:#2b605d;line-height:1.45}.dealHint small{display:inline;font-size:inherit;color:#405564}
+.forecast-help{font-size:13px;color:#315c65}
+.turnbox .lineNote{width:100%;display:flex;justify-content:space-between;gap:4px;align-items:center;font-weight:700;font-size:13px;color:#45636a;line-height:1.2}
+.lineNote .micro{color:#15475e;text-decoration:underline;text-underline-offset:3px;padding:6px 0;font-size:14px;white-space:nowrap}
+.stockCompare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.stockCompare button{width:100%;flex-direction:column;gap:2px;text-align:left;padding:7px 8px;min-width:0;border:1.5px solid #b0b9a7;border-top:6px solid var(--band);border-radius:12px;background:#fffef8;min-height:77px}
+.stockCompare b{display:block}.stockCompare small{display:block;font-size:12px;color:#425f67}.stockCompare .checked{box-shadow:inset 0 0 0 1.4px #d9a944;background:#fff4d1}
+#turn.choiceTurn .compactStats,#turn.choiceTurn .routeBox{display:none}
+@media(max-width:880px),(max-aspect-ratio:10/11){
+  #academy{max-width:740px;padding:8px 0 14px}.academyGrid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .academyTrack{margin:8px 0 10px;padding:4px;gap:3px;border-radius:13px}.academyTrack li{min-height:34px;gap:4px;font-size:13px}.academyTrack .stepmark{width:20px;height:20px;font-size:12px}
+  .academyHeader img{width:34px;height:34px}.academyHeader b{font-size:19px}.academyHeader small{display:none}.academyHeader .learnUtility{padding:4px 8px;min-height:41px;font-size:13px}
+  .academyBoard,.academyDesk{border-width:2px;border-radius:15px;box-shadow:0 3px #143950}
+  .academyRoster{padding:4px;gap:5px}.academyBalance{padding:3px 5px;gap:4px;height:42px;border-radius:8px}.academyBalance b{font-size:13px}.academyBalance small{font-size:11px}.academyBalance canvas{width:28px;height:28px}.academyBalance strong{font-size:17px}
+  .academyCanvas>canvas{width:min(100%,calc(36dvh * 1.134),560px)}
+  #academy:is([data-stage=compare],[data-stage=exam]) .academyCanvas>canvas{width:min(100%,calc(29dvh * 1.134),520px)}
+  .academyDesk{padding:10px;gap:8px}.lessonStory{gap:6px}.lessonTitle{gap:8px}.lessonTitle canvas{width:39px;height:39px}.lessonTitle b{font-size:12px}.lessonTitle h2{font-size:22px;margin-top:1px}.lessonHint{font-size:14px;line-height:1.4}
+  .lessonFooter{gap:6px;margin-top:0}.learnAction,.learnSecondary{min-height:46px;font-size:16px;box-shadow:0 3px #143950}.learnSecondary{font-size:14px}
+  .learnStat{min-height:46px;padding:3px 2px}.learnStat b{font-size:17px}.learnStat small{font-size:12px}.lessonReward{padding:5px 8px;gap:8px}.lessonReward>div{font-size:29px}.lessonReward svg{width:26px;height:26px}
+  .offerTile{padding-bottom:5px}.offerTop{min-height:37px}.offerTop canvas{width:34px;height:31px}.offerTop b{font-size:15px}.offerCash strong{font-size:18px}
+  .choiceNote{font-size:13px;padding:5px 6px}
+  #bar .acting{padding:6px 7px;font-size:12px}
+}
+@media(orientation:portrait) and (max-height:680px){
+  #academy:is([data-stage=compare],[data-stage=exam]) .academyCanvas>canvas{width:min(100%,calc(25dvh * 1.134))}
+  #academy .academyHeader{min-height:39px}
+  .academyTrack{margin:5px 0 8px}.academyTrack li{min-height:31px}
+  .academyDesk{gap:7px}.lessonTitle h2{font-size:20px}.lessonHint{font-size:13px}
+  #turn.choiceTurn{max-height:182px;padding:6px 8px 7px}
+  #turn.choiceTurn .turnbox{gap:5px}
+  #turn.choiceTurn .turnhead canvas{width:30px;height:30px}
+  #turn.choiceTurn .briefDeal b{font-size:16px}
+  #turn.choiceTurn .dealHint{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:640px){
+  #academy{max-width:1150px}.academyGrid{grid-template-columns:minmax(0,1.11fr) minmax(280px,1fr);gap:9px}
+  .academyTrack{margin:5px 0 8px}.academyTrack li{min-height:28px}.academyHeader{min-height:36px}.academyHeader img{width:33px;height:33px}.academyHeader .learnUtility{min-height:34px}
+  .academyDesk{gap:6px;padding:9px}.lessonStory{gap:4px}.lessonTitle h2{font-size:20px}.lessonHint{font-size:13px}.learnAction,.learnSecondary{min-height:39px}
+  .academyCanvas>canvas,#academy:is([data-stage=compare],[data-stage=exam]) .academyCanvas>canvas{width:min(100%,calc(61dvh * 1.134))}
+}
+@media(max-width:359px){
+  .academyHeader b{font-size:17px}.academyHeader>div{gap:4px}.academyHeader .learnUtility{padding:4px 7px}
+  .academyTrack li{font-size:12px}.academyTrack .stepmark{width:17px;height:17px}
+  .academyBalance canvas{width:24px;height:24px}.academyBalance b{font-size:12px}.academyBalance strong{font-size:15px}
+  .offerTop canvas{width:28px;height:29px}.offerTop b{font-size:14px}.offerTop i{width:17px;height:17px;margin-right:2px}
+  #bar .acting{font-size:11px;padding:5px 4px}
+}
+@media(max-width:420px){#bar .round{display:none}#bar .acting{max-width:127px;overflow:hidden;text-overflow:ellipsis}}
+@media(prefers-reduced-motion:reduce){.lessonReward,.learnWaiting{animation:none}}
+
+#training{display:grid}
+@media(max-width:420px){#bar .round{display:flex;padding:4px 6px}#bar .windLabel{display:none}#bar .acting{max-width:77px;font-size:12px;padding:6px}}
+/* Compact portrait shows the dock the pieces are actually using. Expand on demand. */
+.academyLens{display:none}
+@media(orientation:portrait) and (max-width:500px){
+  .academyBalance b{white-space:nowrap;font-size:12px}.academyBalance strong{font-size:16px}.academyBalance strong svg{width:13px;height:13px}
+  .academyCanvas{position:relative;display:block;overflow:hidden;flex:none;background:#137e9a;height:clamp(150px,34dvh,290px)}
+  #academy:is([data-stage=compare],[data-stage=exam]) .academyCanvas{height:clamp(105px,20dvh,170px)}
+  .academyCanvas>canvas,#academy:is([data-stage=compare],[data-stage=exam]) .academyCanvas>canvas{width:100%;position:absolute;left:0;bottom:-2px;max-width:100%;border-radius:0}
+  .academyCanvas:after{content:"";pointer-events:none;position:absolute;inset:0 0 auto;height:13px;background:linear-gradient(#164c6e52,transparent)}
+  .academyLens{display:block;position:absolute;z-index:2;top:5px;right:5px;min-height:36px;padding:3px 8px;border-radius:9px;font-size:12px;background:#133953;color:#eafff7;box-shadow:0 2px #15344c;border:1px solid #aae1e178}
+  #academy.full-map .academyCanvas{height:auto;aspect-ratio:100/88.2}
+  .academyTrack li{white-space:nowrap;gap:3px}
+}
+/* Decisions stay above the fold; explanatory notes can scroll after the action. */
+#turn.choiceTurn .dealHint{order:8}
+@media(orientation:portrait) and (max-height:685px){
+  #turn.choiceTurn{max-height:218px}
+  #turn.choiceTurn .lineNote .micro{padding:3px 0}
+}

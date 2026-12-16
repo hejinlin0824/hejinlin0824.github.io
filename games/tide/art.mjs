@@ -324,7 +324,7 @@ export function harbour(canvas,map=0){
   return {setMap(i){if(i!==m){m=i;v.invalidate()}},stop:v.stop}
 }
 export function drawBoard(canvas,initial,onTile){
-  let s=initial,focus=-1,anim=null,pops=[], still=reduced(),boardkey='';
+  let s=initial,focus=-1,anim=null,pops=[], still=reduced(),boardkey='',targets=[],picked=-1;
   const v=layer(canvas,1000,882,ctx=>boardBase(ctx,s),now=>{
     let t=still?0:now;
     aqua(115,153,747,556,t,s.opt.map,25);
@@ -337,6 +337,11 @@ export function drawBoard(canvas,initial,onTile){
     const act=anim?anim.id:s.actor;
     const pos=anim?anim.from:s.players[act].pos;
     if(focus>=0){const [x,y]=coords[focus];box(x-65,y-55,130,111,14,'#fff5a72f','#ffeb4a',7)}
+    if(!anim)for (const i of targets) {
+      const [x,y]=coords[i], hit=i===picked;
+      box(x-65,y-56,130,112,15,hit?'#fff5a730':null,hit?'#ffe75b':'#f5ffe7',hit?8:5);
+      if(i!==pos){const marked='M'+(x+39)+' '+(y-47)+'l9 0l-4.5 8z';path(marked,hit?'#ffe75b':'#f5ffe7',ink,2)}
+    }
     if(!anim&&s.phase!=='end'){
       const [x,y]=coords[pos];box(x-66,y-57,132,113,16,'#fffbd51a',cast[s.players[act].face][1],6);
       box(x-62,y-53,124,105,12,null,'#fffca7',3)
@@ -377,7 +382,7 @@ export function drawBoard(canvas,initial,onTile){
       })
     }
     pops=pops.filter(q=>now-q.at<1.25);
-    for(const q of pops){const d=(now-q.at)/1.25;
+    for(const q of pops){const d=(now-q.at)/1.25;if(d<0)continue;
       c.globalAlpha=Math.min(1,(1-d)*4);
       at(q.x,Math.max(46,q.y-40-d*58),Math.min(1,.35+5*d),()=>{
         label((q.n>0?'+':'')+q.n,0,0,36,q.n>0?'#fff179':'#ffbea5',ink,8);
@@ -388,8 +393,14 @@ export function drawBoard(canvas,initial,onTile){
   function update(next,duration=0) {
     if(!still&&duration>0&&next.move?.at===next.idx)
       anim={...next.move,start:performance.now()/1000,dur:duration/1000};
-    if(!still&&s&&next.idx===s.idx+1)for(const p of next.players){
-      const n=p.money-s.players[p.id].money,[x,y]=coords[p.pos];if(n)pops.push({x,y,n,at:performance.now()/1000})
+    if(!still&&s&&next.idx===s.idx+1){
+      const pay=next.players.filter(p=>p.money!==s.players[p.id].money);
+      if(pay.length)pops=[];
+      for(const [i,p] of pay.entries()){
+        const n=p.money-s.players[p.id].money;
+        const [x,y]=coords[p.pos], stacked=pay.some(k=>k.id!==p.id&&k.pos===p.pos);
+        pops.push({x:x+(stacked?(i%2?23:-23):0),y:y+(stacked?(i%2?6:-29):0),n,at:performance.now()/1000+Math.max(0,duration/1000-.24)})
+      }
     }
     s=next;const key=s.opt.map+':'+s.weather+':'+s.plots.map(v=>v.owner+','+v.level).join('|')+s.players.map(p=>p.face).join('');
     if(key!==boardkey){boardkey=key;v.invalidate()}
@@ -398,6 +409,8 @@ export function drawBoard(canvas,initial,onTile){
     const b=canvas.getBoundingClientRect(),x=1000*(e.clientX-b.left)/b.width,y=882*(e.clientY-b.top)/b.height;
     const hit=coords.findIndex(([a,d])=>Math.abs(x-a)<=68&&Math.abs(y-d)<=60);if(hit>=0)onTile(hit)
   };
-  return {update,focus(i){focus=i},stop(){v.stop();canvas.onclick=null}}
+  return {update,focus(i){focus=i},guide(indices,selected=-1){targets=indices;picked=selected},
+    reset(next){anim=null;pops=[];s=next;boardkey='';update(next)},
+    stop(){v.stop();canvas.onclick=null}}
 }
 

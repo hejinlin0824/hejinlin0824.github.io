@@ -1,5 +1,7 @@
 import {init,actions,step,bot,cast,player,maps,shops,ranking,nick,score,districts,winds,charms,tasks,chain,rent,price,fee,worth,resale} from './logic.mjs';
 import {drawBoard,harbour,portrait,shopIcon} from './art.mjs';
+import {runAcademy} from './academy.mjs';
+import {purchase,improvement,advice,launchTiles} from './market.mjs';
 import {Wire,pin,safePin,stateTag,accept,pack,restore} from './net.mjs';
 const paths={
   flag:'M5 21V3Q8 1 12 4T21 4V14Q17 17 12 14T5 14',
@@ -26,7 +28,7 @@ const ico=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="cu
 const $=id=>document.getElementById(id), $$=(q,root=document)=>Array.from(root.querySelectorAll(q));
 const face=id=>'<canvas data-face="'+id+'" width="144" height="144"></canvas>';
 const pic=t=>'<canvas data-place="'+t.i+'" width="144" height="144"></canvas>';
-const btn=(action,title,cl='')=>'<button type="button" class="btn '+cl+'" data-do="'+action+'">'+title+'</button>';
+const btn=(action,title,cl='',aria='')=>'<button type="button" class="btn '+cl+'" data-do="'+action+'"'+(aria?' aria-label="'+aria+'"':'')+'>'+title+'</button>';
 const sm=t=>'<small>'+t+'</small>';
 function ink(root=document){
   $$('[data-face]',root).forEach(el=>portrait(el,+el.dataset.face));
@@ -57,7 +59,38 @@ function sound(type='tap'){
   }catch{}
 }
 let s=null,scene=null,board=null,record=null,mode='',draft={},atSea=false,busy=false,wait=false,net=null,role=-1,room='',resumeNet=false,kind='',panel='',pending=null,lastMove=0;
-let timer,aiTimer,tipTimer,lock=false;
+let timer,aiTimer,tipTimer,lock=false,academy=null;
+function postLesson(){
+  const save=!!get('save'),seen=get('lesson')!==null,legacy=save||!!get('hosting')||get('face')!==null||!!get('stats')?.games;
+  const headline=!seen&&!legacy?'玩一遍新手关':'重玩新手关';
+  const button=$('training');
+  button.innerHTML='<button class="mode trainingEntry '+(!seen&&!legacy?'yellow':'replay')+'" data-do="train">'+
+    '<i class="learnSeal">'+ico('helm')+'</i><span>'+headline+sm('上船实操 · 约 2–4 分钟')+'</span><b>›</b></button>'+
+    (!seen&&!legacy?'<button class="practiceSkip" data-do="skipTraining">先不学，直接选模式</button>':'');
+}
+function launchLesson(){
+  if(atSea||academy)return;
+  hide();scene?.stop();scene=null;
+  $('title').hidden=true;$('academy').hidden=false;window.scrollTo(0,0);
+  const backToTitle=skip=>{
+    if(skip&&get('lesson')!=='done')set('lesson','skipped');
+    academy?.stop();academy=null;$('academy').hidden=true;back()
+  };
+  const resumable=()=>{
+    const rec=get('save');
+    return rec&&['solo','daily','local'].includes(rec.mode)
+  };
+  academy=runAcademy($('academy'),{
+    muted:()=>muted,toggle:()=>{muted=!muted;set('muted',muted);if(!muted)sound('cash')},sound,resumable,
+    exit:backToTitle,done:()=>set('lesson','done'),
+    error(){backToTitle(false);toast('练习中断，可从菜单重新开始。正式存档没有改动。')},
+    play(){
+      backToTitle(false);
+      if(resumable()){try{begin(get('save'));return}catch{}}
+      mode='solo';draft=defaultOpt();requestStart()
+    }
+  })
+}
 const popup=$('pop');
 const levels=['轻松','标准','老练'];
 const dateKey=()=>{let d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
@@ -99,6 +132,7 @@ function back(){
   if(!scene)scene=harbour($('harbour'));
   const last=get('save');
   $('resume').innerHTML=last?'<button class="mode" data-do="resume">'+ico('sail')+'<span>继续航程'+sm(modeName(last.mode)+' · '+maps[last.settings?.map]?.[0]+' · 第 '+Number(last.round)+' 轮')+'</span><b>›</b></button>':'';
+  postLesson();
   const d=dateKey(),m=stats();
 
   document.querySelector('.daily').innerHTML=ico('cup')+' 每日挑战 · '+maps[d%3][0]+(m.today===d?'（已夺冠）':' ›');
@@ -191,10 +225,13 @@ function schedule(){
 document.addEventListener('visibilitychange',schedule);
 function passDevice(){sheet('pass','轮到下一位','<div class="row">'+face(player(s).face)+'<div><strong>把设备交给'+nick(s)+'</strong>'+sm(s.phase==='trade'?'等待答复收购报价':s.phase==='bid'?'正在竞拍店铺':'准备出航')+'</div></div><div class="stack">'+btn('close','我是'+nick(s)+' · 继续','yellow')+'</div>',true)}
 function show(){
-  const a=player(s);
+  const a=player(s),myTurn=mine();
+  const mark=s.phase==='end'?'已结束':wait?'同步棋步中':myTurn?'你行动':a.ai?nick(s)+'在走':nick(s)+'行动';
   $('bar').innerHTML='<div><button data-do="menu" aria-label="对局菜单">'+ico('pause')+'<span class="hide">菜单</span></button>'+
     '<div class="round"><em>'+s.round+'</em> / '+s.opt.rounds+' 轮 '+sm(maps[s.opt.map][0]+' · '+modeName(mode))+'</div></div>'+
-    '<div><button data-do="weather">'+ico('sun')+winds[s.weather][0]+'</button><button data-do="fast" aria-label="动画速度">'+(fast?'2×':'1×')+'</button><button data-do="sound"></button></div>';
+    '<div><button aria-label="市场风向 · '+winds[s.weather][0]+'" data-do="weather">'+ico('sun')+'<span class="windLabel">'+winds[s.weather][0]+'</span></button><button data-do="fast" aria-label="动画速度">'+(fast?'2×':'1×')+'</button><button data-do="sound"></button></div>';
+  const status=$('bar').querySelector('.round');
+  status.insertAdjacentHTML('afterend','<span class="acting'+(myTurn?' isMine':'')+'" aria-live="polite">'+mark+'</span>');
   soundButton();
   $('roster').style.setProperty('--count',s.players.length);
   $('roster').innerHTML=s.players.map(p=>{
@@ -224,26 +261,53 @@ function forecast(){
   $('mapInfo').innerHTML=stats+route;
   return '<div class="compactStats">'+stats+'</div><div class="routeBox"><p>'+nick(s,p.id)+(dir<0?' · 逆向':' · 顺行')+'航线'+(dist===2?' · 前 6 个落点':'')+'</p>'+route+'</div>'
 }
+const amount=v=>v.toLocaleString('zh-CN');
+const tiny=(parts,risky)=>'<div class="briefDeal">'+parts.map(([k,v],i)=>'<div'+(i===2&&risky?' class="cashRisk"':'')+'><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>';
+function deal(q,includeCaption=true){
+  const after=q.affordable===false?'买不起':amount(q.after);
+  return tiny([['买入价',amount(q.cost)],['每次收租','+'+amount(q.unit)],['买后现金',after]],q.affordable===false||(!q.guard&&q.after<q.possible.amount))+
+  (includeCaption?'<p class="dealHint">'+advice(q)+(q.affordable&&q.visits>0?' <small>约 '+q.visits+' 次收租覆盖买价。</small>':'')+'</p>':'')
+}
+function compareSeats(i=-1){
+  const actor=player(s,seat()),pos=actor.pos,current=s.plots[i],candidates=new Set();
+  if(current?.kind==='shop'){
+    candidates.add(i);const pair=s.plots.find(t=>t.kind==='shop'&&t.i!==i&&t.zone===current.zone);
+    if(pair)candidates.add(pair.i)
+  }
+  for(const t of launchTiles(s,pos))if(t.kind==='shop')candidates.add(t.i);
+  if(!candidates.size)return;
+  const info=[...candidates].slice(0,6).map(idx=>{
+    const t=s.plots[idx],empty=t.owner===-1,own=t.owner===actor.id;
+    const description=empty?'售价 '+price(s,t)+' · 租金 '+rent(s,t,actor.id):own?'自家店 · 租金 '+rent(s,t):'对手店 · 须付 '+rent(s,t);
+    return '<button class="'+(idx===i?'checked':'')+'" data-do="place:'+idx+'" style="--band:'+districts[t.zone][1]+'"><b>'+t.name+'</b>'+sm(description)+
+      (empty?sm('买后现金 '+(actor.money>=price(s,t)?purchase(s,t,actor.id).after:'不足')):'')+'</button>'
+  }).join('');
+  sheet('compare','附近店铺对比','<p>翻看前方最多 6 格内的商铺。买店看剩下的钱、收租和同色机会。</p><div class="stockCompare">'+info+'</div>');
+}
 function turn(){
   const p=player(s),here=s.plots[p.pos],t=s.plots[s.offer?.place??s.bid?.place??p.pos],who=nick(s);
   const actionsHere=actions(s), yes=mine(),opts=s.opt;
-  let title='',detail='',pre=who+(yes?' · 你的回合':p.ai?' · 电脑':' · 好友'),img=face(p.face);
+  let title='',detail='',decision='',near=player(s,seat()).pos,pre=who+(yes?' · 你行动':p.ai?' · 电脑':' · 好友'),img=face(p.face);
   let buttons=actionsHere.map(a=>issue(a.id,a.label+(a.hint&&s.phase!=='buy'?sm(a.hint):''),a.tone==='go'?'yellow go':'')).join('');
   switch(s.phase){
     case 'roll':
       title=s.boost?'已装备 '+(typeof s.boost==='number'?'领航图':charms[s.boost][0]):(yes?'准备出航':who+' 的回合');
-      detail=s.turns<opts.count?'掷骰前，可用「道具」指定步数。落在空店就能买下。':(s.boost?'本回合道具已生效。':'可用「资产」升级、转让或发起收购。');
+      detail=s.boost?'已选航法，出航就会生效。':s.turns<opts.count?'落在空店能买。想自己挑落点，先用道具里的领航图。':'掷骰前还可升级、买卖店铺或使用道具。';
       buttons=issue('roll',ico('dice')+actionsHere[0].label,'yellow go');break;
     case 'buy':
-      title=t.name;img=pic(t);pre=who+' · '+districts[t.zone][0]+'街区';
-      detail='租金 '+rent(s,t,p.id)+' · 估值 '+worth(t)+(chain(s,t,p.id)?' · 买下完成连锁':' · 同色成对租金 +65%');
-      if(!available('buy'))detail='售价 '+price(s,t)+'，现金还差 '+(price(s,t)-p.money)+'。其他玩家可竞价。';break;
+      title='空店 · '+t.name;img=pic(t);pre=who+(yes?' · 你选买或拍卖':' · 选买或拍卖');near=t.i;
+      decision=deal(purchase(s,t,p.id));break;
     case 'bid':
       title='竞拍 · '+t.name;img=pic(t);pre='轮到 '+who+' 出价';
       detail='估值 '+worth(t)+' · '+(s.bid.leader<0?'起拍价 '+(s.bid.price+20):nick(s,s.bid.leader)+' 领先：'+s.bid.price);break;
     case 'trade':title=nick(s,s.current)+' 想收购'+t.name;img=pic(t);pre=who+' · 收到报价';detail='估值 '+worth(t)+'，原租金 '+rent(s,t)+'。'+(chain(s,t)?'卖出会失去连锁。':'成交后立即转让。');break;
     case 'debt':title='需支付 '+s.debt.amount;detail='还差 '+(s.debt.amount-p.money)+'。选择要转让的店铺，现金不足会继续结算。';buttons=btn('assets','选择转让店铺','yellow');break;
-    case 'renovate':title=t.name+' · 欢迎回来';img=pic(t);detail='回到自家店，享受七折升级，也可提取营业额。';break;
+    case 'renovate':{
+      title=t.name+' · 自家店';img=pic(t);const q=improvement(s,t,p.id,Math.round(fee(s,t)*.7));
+      detail=q&&q.after>=0?'回到自家店，七折升级，或领取 65。':'升级现金不足，可以领取 65。';
+      if(q&&q.after>=0)decision=tiny([['升级费',amount(q.cost)],['每次收租',q.unit+'→'+q.afterRent],['升级后现金',amount(q.after)]],q.after<q.possible.amount&&!q.guard);
+      break
+    }
     case 'event':title=s.event[0];detail=s.event[1];img=pic(here);break;
     case 'ferry':title='搭乘快艇';img=pic(here);detail=(opts.map===1?'免费换乘':'船票 40')+'，不领环岛补给。';break;
     case 'guild':title='商会分红';img=pic(here);detail='领现金，还是选择一张免费升级卡？';break;
@@ -256,7 +320,11 @@ function turn(){
     buttons='<div class="status">'+(wait?'等待房主确认':p.ai?'电脑正在考虑':'等待好友行动')+'</div>';
     if(!yes&&s.phase==='roll')detail=nick(s)+' 停在'+t.name+'。你可以查看资产和记录。'
   }
-  $('turn').innerHTML='<div class="turnbox"><div class="turnhead">'+img+'<div><b>'+pre+'</b><h2>'+title+'</h2></div></div><p class="sub">'+detail+'</p><div class="answers">'+buttons+'</div>'+forecast()+'</div>';
+  $('turn').classList.toggle('choiceTurn',!!decision);
+  const me=player(s,seat()),check=s.phase!=='end'?'<div class="lineNote"><span>可用现金 <b>'+amount(me.money)+'</b></span>'+
+    '<button type="button" class="micro" data-do="compare:'+near+'">对比铺位</button></div>':'';
+  $('turn').innerHTML='<div class="turnbox"><div class="turnhead">'+img+'<div><b class="'+(yes?'actNow':'waitingFor')+'"><i class="turnDot" aria-hidden="true"></i>'+pre+'</b><h2>'+title+'</h2></div></div>'+
+    (detail?'<p class="sub">'+detail+'</p>':'')+decision+'<div class="answers">'+buttons+'</div>'+check+forecast()+'</div>';
   ink($('turn'));$('turn').scrollTop=0
 }
 
@@ -267,7 +335,7 @@ function bag(){
       const [name,desc,symbol]=charms[k];
       const ready=ok&&(k!=='brick'||shops(s,p.id).some(t=>t.level<2));
       return '<div class="row">'+ico(symbol)+'<div><strong>'+name+' ×'+p.cards.filter(j=>j===k).length+'</strong>'+sm(desc)+'</div>'+
-        (k==='guard'?'<b>自动</b>':ready?btn('use:'+k,'使用','yellow'):sm(k==='brick'&&ok?'暂无目标':'待命'))+'</div>'
+        (k==='guard'?'<b>自动</b>':ready?btn('use:'+k,'使用','yellow','使用'+name):sm(k==='brick'&&ok?'暂无目标':'待命'))+'</div>'
     }).join(''):'<div class="callout">经过启航港、补给船或海市集，可以补充道具。</div>'))
 }
 function use(k){
@@ -300,9 +368,16 @@ function place(i){
   let msg='<div class="row">'+pic(t)+'<div><strong>'+t.name+'</strong>'+sm(t.kind==='shop'?districts[t.zone][0]+'街区 · '+(t.owner>=0?nick(s,t.owner)+' · '+(t.level+1)+' 级':'空置'):expl[t.kind])+'</div></div>';
   if(t.kind==='shop'){
     const nextRent=t.level<2?rent(s,{...t,level:t.level+1},t.owner):0;
-    msg+='<div class="grid">'+[[t.owner===-1?'售价':'估值',t.owner===-1?price(s,t):worth(t)],['当前租金',rent(s,t)],['升一级后',nextRent||'已满级']].map(([k,v])=>'<span class="metric">'+k+'<b>'+v+'</b></span>').join('')+'</div>';
-    const twin=s.plots.find(z=>z.zone===t.zone&&z.i!==i);
-    msg+='<p>'+ (chain(s,t)?'已连锁，租金 +65%。':'与「'+twin.name+'」同色，集齐两家店，租金 +65%。')+'</p>';
+    if(t.owner<0)msg+=deal(purchase(s,t,me));
+    else{
+      msg+=tiny([['估值',amount(worth(t))],['每次收租','+'+rent(s,t)],['升一级后',nextRent||'已满级']]);
+      const twin=s.plots.find(z=>z.zone===t.zone&&z.i!==i);
+      msg+='<p>'+ (chain(s,t)?'已连锁，租金 +65%。':'与「'+twin.name+'」同色，集齐两家店，租金 +65%。')+'</p>'
+    }
+    if(mineShop&&can&&t.level<2&&available('build:'+i)){
+      const q=improvement(s,t,me);
+      msg+='<p class="dealHint">升级后余额 '+amount(q.after)+'，每次多收 '+q.more+'，约 '+q.visits+' 次增量租金覆盖升级费。</p>'
+    }
     if(mineShop&&can){
       if(t.level<2)msg+=available('build:'+i)?issue('build:'+i,'升级 −'+cost,'yellow'):'<p>'+(s.built?'本回合已升级':'现金不足，升级需要 '+cost)+'</p>';
       msg+=' '+btn('sell:'+i,'转让 +'+resale(t))
@@ -313,6 +388,7 @@ function place(i){
     else if(t.owner===-1)msg+='<p>停在这里才能买店，别人放弃时也可以竞拍。</p>';
     else msg+='<p>自己回合掷骰前可以发起交易。</p>'
   }
+  if(t.kind==='shop')msg+='<div class="line">'+btn('compare:'+i,'对比周围铺位')+'</div>';
   sheet('place','第 '+(i+1)+' 格 · '+t.name,msg)
 }
 function sell(i){const t=s.plots[i];sheet('sell','确认转让'+t.name+'？','<p>收回 '+resale(t)+' 枚金币，店铺恢复空置，已有等级将清零。该操作不能撤销。</p><div class="line">'+btn('assets','返回资产')+issue('sell:'+i,'确认转让','yellow')+'</div>')}
@@ -334,7 +410,7 @@ function summary(){
     '<p>总资产＝现金＋店铺估值。同分时比较现金，再按席位先后。</p><div class="line">'+btn('postcard','保存明信片')+btn('back','返回港湾')+(mode!=='online'?btn('again','再来一局','yellow'):'')+'</div>')
 }
 function help(){
-  sheet('help','船长手册','<h3>怎么赢？</h3><p>所有人各行动一次算一轮。最后一轮结束时，现金与店铺估值相加最高者赢。只剩一位未破产的船长则提前获胜。</p>'+
+  sheet('help','船长手册',(!atSea?'<div class="stack">'+btn('train','直接玩新手关','yellow')+'</div>':'')+'<h3>怎么赢？</h3><p>所有人各行动一次算一轮。最后一轮结束时，现金与店铺估值相加最高者赢。只剩一位未破产的船长则提前获胜。</p>'+
     '<h3>第一圈，先开几家店</h3><p>掷骰前试试「道具 → 领航图」，指定点数。顺行绕过启航港领 240 和一张道具。停在空店可以买下；不想买，其他人能竞价。</p>'+
     '<h3>收租、连锁和升级</h3><p>同色两家店都归你，租金多 65%。每回合掷骰前可在「资产」付费升级一家店，最高 3 级。停在自家店还能七折升级或收取营业额。钱不够付账要变卖店铺，只回收估值的 73%。</p>'+
     '<h3>把对手的店买回来</h3><p>点对手的店发起报价，每回合一次。对方同意，钱和店立即交换。竞拍中只有未退出、付得起下一口价的人能举牌。只有你竞价？直接成交。</p>'+
@@ -451,6 +527,9 @@ document.addEventListener('click',e=>{
   if(k!=='sound'&&k!=='do')sound();
   if(busy&&atSea&&k!=='sound'&&k!=='fast')return;
   switch(k){
+    case 'train':launchLesson();break;
+    case 'skipTraining':set('lesson','skipped');postLesson();$('title').querySelector('[data-do=quick]').focus({preventScroll:true});break;
+    case 'compare':compareSeats(+x);break;
     case 'quick':mode='solo';draft=defaultOpt();requestStart();break;
     case 'local':case 'solo':case 'daily':setup(k);break;
     case 'opt':draft[x]=+y;setup(mode,true);break;
@@ -496,10 +575,18 @@ document.addEventListener('keydown',e=>{
   if(atSea&&!popup.open&&!e.repeat&&e.code==='Space'&&document.activeElement?.tagName!=='BUTTON'&&s.phase==='roll'&&allowed()){e.preventDefault();order('roll')}
 });
 ink($('title'));back();
-const invited=location.hash.slice(1);
-if(invited.startsWith('join=')||invited.startsWith('rtc=')){
-  history.replaceState(null,'',location.pathname+location.search);mode='online';
-  if(invited.startsWith('join='))onlineScreen('main',invited.slice(5,21));else onlineScreen('manual',invited.slice(4,24004))
+function routeHash(){
+  const invited=location.hash.slice(1),join=invited.startsWith('join='),manual=invited.startsWith('rtc=');
+  if(invited!=='learn'&&!join&&!manual)return;
+  history.replaceState(null,'',location.pathname+location.search);
+  if(atSea){toast('你还在对局。回到港湾后，再打开练习或邀请。');return}
+  if(!join&&!manual){launchLesson();return}
+  if(academy){academy.stop();academy=null;$('academy').hidden=true;back()}
+  if(net){net.close();net=null;role=-1}
+  mode='online';
+  if(join)onlineScreen('main',invited.slice(5,21));
+  else onlineScreen('manual',invited.slice(4,24004))
 }
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+routeHash();addEventListener('hashchange',routeHash);
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
 
