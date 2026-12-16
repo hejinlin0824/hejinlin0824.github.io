@@ -119,3 +119,49 @@
   #turn.choiceTurn{max-height:218px}
   #turn.choiceTurn .lineNote .micro{padding:3px 0}
 }
+/* v1.2 · Fixed play zones and local, readable feedback. */
+#play{position:relative}
+#turn .turnbox{animation:none;contain:layout style}
+#turn .turnhead{min-height:48px}
+.cpu-step{padding:6px 9px;border:1px solid #a8cec2;border-radius:10px;background:#e7f6ed;color:#205c64;font-weight:850;font-size:14px;line-height:1.42}
+#bar .acting{display:block;text-align:center;min-width:5.1em}
+#roster [data-fx-delta]{z-index:1}
+#roster [data-fx-delta]:before{content:attr(data-fx-delta);position:absolute;pointer-events:none;right:8px;bottom:-11px;z-index:4;
+  padding:3px 7px;border-radius:8px;background:#156043;color:#fffdef;border:1px solid #e7fff2;
+  font-size:14px;font-weight:900;line-height:1;letter-spacing:.01em;box-shadow:0 2px #1f4a55;
+  animation:cash-badge .36s cubic-bezier(.2,.8,.32,1.23)}
+#roster [data-fx-tone=pay]:before{background:#a84124;border-color:#ffe4ca}
+#fx{pointer-events:none;position:absolute;inset:0;z-index:12;overflow:hidden}
+.flightCoin{pointer-events:none;width:17px;height:17px;line-height:13px;border-radius:50%;position:absolute;
+  font-size:21px;text-align:center;font-weight:900;background:#ffdb66;color:#a9611f;border:2px solid #995617;
+  box-shadow:inset 0 2px #fff8c4,0 2px 2px #173c6169;will-change:transform}
+#receipt{position:absolute;z-index:3;pointer-events:none;left:50%;top:35%;transform:translate(-50%,-50%);width:max-content;max-width:min(85%,440px)}
+.moveReceipt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 10px;
+  background:#fff9e6;color:#163852;border:2.5px solid #1c485a;padding:9px 12px;border-radius:15px;
+  box-shadow:0 4px #183e54,0 8px 28px #13314658;
+  animation:receipt-in .32s cubic-bezier(.2,.78,.25,1.25);min-width:245px}
+.receiptMark{display:grid;place-items:center;width:36px;height:36px;color:#20594d;background:#c6efcc;border-radius:10px;border:1px solid #aad7bb;flex:none}
+.receiptWords{min-width:0}.receiptWords strong{display:block;font-size:16px;line-height:1.19;overflow-wrap:anywhere}.receiptWords small{font-size:12px;font-weight:700;color:#486674;margin-top:3px;line-height:1.3;overflow-wrap:anywhere}
+.receiptTag{color:#203c4e;background:#ffe696;white-space:nowrap;border-radius:9px;padding:5px 7px;font-size:17px;letter-spacing:-.03em}
+.receiptFacts{grid-column:1/-1;display:flex;justify-content:space-around;align-items:center;font-size:12px;font-weight:700;gap:8px;
+  color:#3d5d65;background:#e7f1e4;border-radius:7px;padding:4px 5px;line-height:1.2}
+.receiptFacts span{display:block;text-align:center}.receiptFacts b{display:inline;color:#204e56;white-space:nowrap}.receiptFacts i{color:#396b66;font-size:13px}
+.tone-rent{border-color:#815942}.tone-rent .receiptTag{background:#ffe4a6;color:#655016}.tone-rent .receiptMark{background:#fff0b4;border-color:#edcf70;color:#835421}
+.tone-chain{background:#fff6cc;border-color:#946b30;box-shadow:0 4px #694e25,0 8px 25px #183c5965}.tone-chain .receiptMark{background:#ffdf75;border-color:#e2b252;color:#805124}
+.tone-build .receiptMark{background:#dceefb;border-color:#b0d1e1;color:#2c5881}
+@keyframes receipt-in{from{transform:translateY(7px) scale(.97)}to{transform:none}}
+@keyframes cash-badge{from{transform:translateY(4px) scale(.85)}to{transform:none}}
+@media(max-width:750px) and (orientation:portrait),(max-aspect-ratio:10/11){
+  #turn,#turn.choiceTurn{height:clamp(186px,33dvh,244px);max-height:none;min-height:0;scrollbar-width:thin;padding-top:8px}
+  #turn .turnhead{min-height:35px}.turnbox{margin:0}
+  #bar .acting{min-width:4.25em}
+  #receipt{top:34%;max-width:91%}
+  .moveReceipt{min-width:208px;gap:5px 8px;padding:7px 8px;border-width:2px;border-radius:12px}
+  .receiptMark{width:28px;height:29px;border-radius:8px}.receiptWords strong{font-size:14px}.receiptWords small{font-size:11px}.receiptTag{font-size:15px}
+  #roster [data-fx-delta]:before{font-size:12px;right:3px;bottom:-8px;padding:2px 4px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .moveReceipt{min-width:194px;padding:5px 7px}.receiptMark{width:26px;height:26px}.receiptWords strong{font-size:13px}.receiptTag{font-size:15px}
+}
+html[data-soft] #play *,html[data-soft] #academy *{animation:none!important;transition:none!important}
+

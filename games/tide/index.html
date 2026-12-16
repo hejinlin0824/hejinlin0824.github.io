@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b7187"><meta name="description" content="在晴港掷骰抢店，合并连锁。人机、同屏、两人联机，随时开启一局海岛生意。">
 <title>晴港大亨 · 浪花游戏厅</title>
-<link rel="icon" href="../../mark.svg"><link rel="stylesheet" href="play.css?v=1.1.0"><link rel="stylesheet" href="academy.css?v=1.1.0-berth">
+<link rel="icon" href="../../mark.svg"><link rel="stylesheet" href="play.css?v=1.2.0"><link rel="stylesheet" href="academy.css?v=1.2.0">
 </head>
 <body>
 <main id="title">
@@ -23,14 +23,15 @@
 <main id="play" hidden>
 <header id="bar"></header>
 <div class="arena">
- <section id="map"><canvas id="board" width="1000" height="882" role="img" aria-label="环岛棋盘，点击地块查看详情。也可从资产打开全部商铺。"></canvas><div id="mapInfo"></div></section>
+ <section id="map"><canvas id="board" width="1000" height="882" role="img" aria-label="环岛棋盘，点击地块查看详情。也可从资产打开全部商铺。"></canvas><div id="mapInfo"></div><div id="receipt" hidden></div></section>
  <div id="roster"></div>
  <section id="turn"></section>
  <button id="feed" data-do="log"></button>
  <nav id="dock"></nav>
 </div>
+<div id="fx" aria-hidden="true"></div><p id="actionNotice" class="sr-learn" role="status" aria-live="polite"></p>
 </main>
 <dialog id="pop"></dialog><div id="flash" role="status" aria-live="polite"></div>
 <noscript>请启用 JavaScript 后重新打开游戏。</noscript>
-<script type="module" src="./play.mjs?v=1.1.0"></script>
+<script type="module" src="./play.mjs?v=1.2.0"></script>
 </body></html>

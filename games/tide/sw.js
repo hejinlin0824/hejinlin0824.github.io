@@ -1,10 +1,10 @@
 // Update caches as a complete release. Network-first HTML discovers newer sites.
-const name='tide.harbor.v1.1.0-berth';
+const name='tide.harbor.v1.2.0';
 const index=new URL('./index.html',self.registration.scope).href;
 const entry=new URL('./',self.registration.scope).href;
-const items=['./index.html','./play.css?v=1.1.0','./academy.css?v=1.1.0-berth',
-  './play.mjs?v=1.1.0','./logic.mjs','./art.mjs','./net.mjs','./academy.mjs',
-  './curriculum.mjs','./market.mjs','../../mark.svg'];
+const items=['./index.html','./play.css?v=1.2.0','./academy.css?v=1.2.0',
+  './play.mjs?v=1.2.0','./logic.mjs','./art.mjs?v=1.2.0','./net.mjs','./academy.mjs?v=1.2.0',
+  './curriculum.mjs','./market.mjs','./beats.mjs','./reconcile.mjs','../../mark.svg'];
 const urls=new Set(items.map(url=>new URL(url,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(name);

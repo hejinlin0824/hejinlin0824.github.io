@@ -1,4 +1,4 @@
-import {drawBoard,portrait,shopIcon} from './art.mjs';
+import {drawBoard,portrait,shopIcon} from './art.mjs?v=1.2.0';
 import {step,player,price,rent,districts} from './logic.mjs';
 import {first,exam,coachPrepare,learningShops,examShops,quizRest,leasePilot,examLease,bill,buyCompare,improveFirst} from './curriculum.mjs';
 
@@ -147,7 +147,7 @@ export function runAcademy(root,opts){
   async function apply(next,r,full=true){
     const ticket=token;
     const moving=next.move?.at===next.idx&&next.idx!==world.idx;
-    const duration=mq.matches?45:moving?(630+Math.abs(next.move.n)*92):r==='rent'?430:235;
+    const duration=(mq.matches||opts.gentle?.())?45:moving?(630+Math.abs(next.move.n)*92):r==='rent'?430:235;
     world=next;board.update(world,duration);
     if(full)opts.sound(moving?'roll':r);
     await sleep(duration);

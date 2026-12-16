@@ -296,25 +296,36 @@ function boardBase(ctx,s){
   island(487,491,.88,m);
   for(const t of s.plots)tile(s,t)
 }
-const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced=()=>document.documentElement.hasAttribute('data-soft')||matchMedia('(prefers-reduced-motion: reduce)').matches;
 function layer(canvas,w,h,drawStatic,drawActive,tick=32,maxScale=2){
-  const cache=document.createElement('canvas');let last=0,dirty=true,id=0,r=1;
+  const cache=document.createElement('canvas');let last=0,dirty=true,wake=true,id=0,r=1,prevSoft=null;
   function frame(t){
     id=requestAnimationFrame(frame);if(document.hidden||!canvas.isConnected||!canvas.clientWidth)return;
-    if(!dirty&&t-last<tick)return;last=t;
-    if(dirty){dirty=false;r=Math.max(.35,Math.min(maxScale,canvas.clientWidth*(window.devicePixelRatio||1)/w));
-      cache.width=canvas.width=Math.round(r*w);cache.height=canvas.height=Math.round(r*h);active(cache);c.scale(r,r);drawStatic(c)
+    const still=reduced(), pace=typeof tick==='function'?tick():tick;
+    if(prevSoft!==still){prevSoft=still;wake=true}
+    if(!dirty&&!(still&&wake)&&(still||t-last<pace))return;
+    last=t;wake=false;
+    if(dirty){
+      dirty=false;r=Math.max(.35,Math.min(maxScale,canvas.clientWidth*(window.devicePixelRatio||1)/w));
+      const areaW=Math.round(r*w),areaH=Math.round(r*h);
+      // Updating owner/levels is a repaint, not a backing buffer allocation.
+      if(cache.width!==areaW)cache.width=areaW;if(canvas.width!==areaW)canvas.width=areaW;
+      if(cache.height!==areaH)cache.height=areaH;if(canvas.height!==areaH)canvas.height=areaH;
+      active(cache);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,areaW,areaH);c.scale(r,r);drawStatic(c)
     }
-    active(canvas);c.drawImage(cache,0,0);c.save();c.scale(r,r);drawActive(t/1000);c.restore()
+    active(canvas);c.drawImage(cache,0,0);c.save();c.scale(r,r);drawActive(t/1000,still);c.restore()
   }
-  const obs=new ResizeObserver(()=>{dirty=true});obs.observe(canvas);id=requestAnimationFrame(frame);
-  return {invalidate(){dirty=true},stop(){cancelAnimationFrame(id);obs.disconnect()}}
+  let oldWidth=0;
+  const obs=new ResizeObserver(()=>{const width=canvas.clientWidth;if(width!==oldWidth){oldWidth=width;dirty=true}});
+  obs.observe(canvas);id=requestAnimationFrame(frame);
+  const resized=()=>{dirty=true};window.addEventListener('resize',resized);
+  return {wake(){wake=true},invalidate(){dirty=true},stop(){cancelAnimationFrame(id);obs.disconnect();window.removeEventListener('resize',resized)}}
 }
 export function harbour(canvas,map=0){
   let m=map;
   const v=layer(canvas,960,720,()=>{seaBase(m,960,720,true);island(496,470,1.02,m);plant(46,661,1.32);palm(18,693,1.7);palm(931,735,1.89);plant(888,731,1.25)},
-  now=>{
-    const t=reduced()?0:now;
+  (now,still)=>{
+    const t=still?0:now;
     aqua(2,328,948,391,t,m,62);
     boat(173+Math.sin(t*.26)*17,559+Math.sin(t*2)*4,1.29,m);boat(694+Math.sin(t*.36)*25,661+Math.cos(t*1.75)*3,1.16,m,false);
     boat(101+Math.sin(t*.19)*63,355,.53,m);boat(865+Math.cos(t*.21)*32,404,.8,m);
@@ -324,14 +335,16 @@ export function harbour(canvas,map=0){
   return {setMap(i){if(i!==m){m=i;v.invalidate()}},stop:v.stop}
 }
 export function drawBoard(canvas,initial,onTile){
-  let s=initial,focus=-1,anim=null,pops=[], still=reduced(),boardkey='',targets=[],picked=-1;
-  const v=layer(canvas,1000,882,ctx=>boardBase(ctx,s),now=>{
+  let s=initial,focus=-1,anim=null,pops=[],effects=[],boardkey='',targets=[],picked=-1;
+  const smallScreen=()=>canvas.clientWidth<500;
+  const v=layer(canvas,1000,882,ctx=>boardBase(ctx,s),(now,still)=>{
+    if(still){anim=null;pops=[];effects=[]}
     let t=still?0:now;
-    aqua(115,153,747,556,t,s.opt.map,25);
+    aqua(115,153,747,556,t,s.opt.map,smallScreen()?16:25);
     boat(249+Math.sin(.51*t)*26,612+Math.cos(t*1.7)*3,.93,s.opt.map);
     boat(755+Math.sin(.61*t)*34,626+Math.sin(t*1.8)*3,.89,s.opt.map,false);
     boat(670+Math.sin(t*.3)*64,245+Math.sin(t*1.7)*3,.65,s.opt.map);
-    for(let i=0;i<4;i++)gull(281+Math.sin(.46*t+i*3)*35+i*132,204+Math.cos(t*.82+i*2)*19,1.18,t*3+i,white);
+    for(let i=0;i<(smallScreen()?2:4);i++)gull(281+Math.sin(.46*t+i*3)*35+i*132,204+Math.cos(t*.82+i*2)*19,1.18,t*3+i,white);
     const end=anim?(now-anim.start)/anim.dur:2;
     if(end>=1)anim=null;
     const act=anim?anim.id:s.actor;
@@ -374,12 +387,39 @@ export function drawBoard(canvas,initial,onTile){
       })
     }
     if(anim&&!anim.warp&&end<.56){
-      const f=Math.min(1,(.56-end)*10);
+      const f=Math.min(1.06,(.56-end)*12,.93+Math.sin(Math.min(1,end/.25)*Math.PI)*.15);
       at(500,400,f,()=>{
         oval(0,5,142,78,'#14405d57');
         const n=anim.dice.length;
-        anim.dice.forEach((q,i)=>die((i-(n-1)*.5)*108,-Math.abs(Math.sin(end*17))*15,end<.29?(Math.floor(end*34)+i)%6+1:q,1.27,end<.29?end*15:0))
+        anim.dice.forEach((q,i)=>die((i-(n-1)*.5)*108,-Math.abs(Math.sin(end*17))*15,q,1.27,end<.25?Math.sin(end*10)*.21:0))
       })
+    }
+    effects=effects.filter(e=>now-e.at<e.dur);
+    for(const e of effects){
+      const age=(now-e.at)/e.dur;
+      if(age<0||!coords[e.i])continue;
+      const [x,y]=coords[e.i],travel=1-Math.pow(1-age,3);
+      const tone=e.k==='rent'?'#ffeb8a':e.k==='chain'?'#ffce58':e.k==='buy'?'#b5ffda':e.k==='build'?'#dfedff':'#d9fff3';
+      c.save();
+      const z=e.k==='land'?.74:1;
+      c.globalAlpha=Math.min(1,(1-age)*2.1);
+      oval(x,y+26,(31+57*travel)*z,(10+17*travel)*z,null,tone,e.k==='land'?4:6);
+      if(['buy','chain','build'].includes(e.k)){
+        const bend=16*Math.sin(Math.PI*travel);
+        box(x-64-bend*.3,y-55-bend*.15,128+bend*.6,108+bend*.3,14,null,tone,6);
+        path('M'+(x+35)+' '+(y-27-bend)+'v-32l24 7l-24 9z',tone,ink,3);
+      }
+      if(e.k==='chain'&&coords[e.other]){
+        const [tx,ty]=coords[e.other];c.setLineDash([10,8]);line(x,y-39,tx,ty-39,tone,7);c.setLineDash([]);
+        box(tx-64,ty-55,128,108,14,null,tone,6)
+      }
+      const dots=e.k==='land'?5:smallScreen()?6:10;
+      for(let j=0;j<dots;j++){
+        const a=j*tau/dots+.31,rx=Math.cos(a)*(29+48*travel),ry=Math.sin(a)*(10+24*travel);
+        if(j%3===0)glint(x+rx,y+ry-34*travel,8*(1-age)+2,tone);
+        else oval(x+rx,y+ry-25*travel,4*(1-age)+1,3,tone)
+      }
+      c.restore()
     }
     pops=pops.filter(q=>now-q.at<1.25);
     for(const q of pops){const d=(now-q.at)/1.25;if(d<0)continue;
@@ -389,28 +429,39 @@ export function drawBoard(canvas,initial,onTile){
         for(let i=0;i<5;i++){let a=i*tau/5+d;glint(Math.sin(a)*(42+16*d),Math.cos(a)*28,9*(1-d),white)}
       });c.globalAlpha=1
     }
-  },26,1.72);
-  function update(next,duration=0) {
-    if(!still&&duration>0&&next.move?.at===next.idx)
-      anim={...next.move,start:performance.now()/1000,dur:duration/1000};
-    if(!still&&s&&next.idx===s.idx+1){
-      const pay=next.players.filter(p=>p.money!==s.players[p.id].money);
+  },()=>smallScreen()?32:24,1.72);
+  function update(next,duration=0,fx=null) {
+    const prior=s,still=reduced(),clock=performance.now()/1000;
+    const arrival=clock+duration/1000;
+    const stepped=prior&&next.idx!==prior.idx;
+    if(!still&&stepped&&duration>0&&next.move?.at===next.idx){
+      anim={...next.move,start:clock,dur:duration/1000};
+      effects.push({i:next.players[next.move.id].pos,at:arrival-.05,dur:.62,k:'land'})
+    }
+    if(!still&&stepped&&fx?.tag){
+      const q=fx.tag;
+      effects.push({i:q.at,at:arrival-.03,dur:q.kind==='chain'?1.15:.82,k:q.kind,other:q.other})
+    }
+    if(!still&&prior&&stepped&&(!fx?.quiet||fx?.tag?.kind==='rent')){
+      const pay=next.players.filter(p=>p.money!==prior.players[p.id].money);
       if(pay.length)pops=[];
       for(const [i,p] of pay.entries()){
-        const n=p.money-s.players[p.id].money;
+        const n=p.money-prior.players[p.id].money;
         const [x,y]=coords[p.pos], stacked=pay.some(k=>k.id!==p.id&&k.pos===p.pos);
-        pops.push({x:x+(stacked?(i%2?23:-23):0),y:y+(stacked?(i%2?6:-29):0),n,at:performance.now()/1000+Math.max(0,duration/1000-.24)})
+        pops.push({x:x+(stacked?(i%2?26:-26):0),y:y+(stacked?(i%2?9:-29):0),n,at:arrival-.12})
       }
     }
+    if(effects.length>5)effects=effects.slice(-5);
     s=next;const key=s.opt.map+':'+s.weather+':'+s.plots.map(v=>v.owner+','+v.level).join('|')+s.players.map(p=>p.face).join('');
     if(key!==boardkey){boardkey=key;v.invalidate()}
+    v.wake()
   }
   canvas.onclick=e=>{
     const b=canvas.getBoundingClientRect(),x=1000*(e.clientX-b.left)/b.width,y=882*(e.clientY-b.top)/b.height;
     const hit=coords.findIndex(([a,d])=>Math.abs(x-a)<=68&&Math.abs(y-d)<=60);if(hit>=0)onTile(hit)
   };
-  return {update,focus(i){focus=i},guide(indices,selected=-1){targets=indices;picked=selected},
-    reset(next){anim=null;pops=[];s=next;boardkey='';update(next)},
+  return {update,focus(i){focus=i;v.wake()},guide(indices,selected=-1){targets=indices;picked=selected;v.wake()},
+    reset(next){anim=null;pops=[];effects=[];s=next;boardkey='';update(next)},
     stop(){v.stop();canvas.onclick=null}}
 }
 
