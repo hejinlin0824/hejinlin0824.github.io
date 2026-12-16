@@ -14,3 +14,11 @@ dialog{color:inherit;max-width:min(92vw,470px);border:3px solid var(--ink);backg
 .enterPlain:focus-visible,.cta:focus-visible{outline:3px solid #104d62;outline-offset:4px}
 @media(max-width:680px){.entryChoices{flex-direction:column;align-items:stretch;gap:5px}.enterPlain{justify-content:center}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cta,nav button{transition:none}}
+/* Shared shelf for the hand-drawn harbor edition. */
+html{background-color:#efe4c8;color:#34494a;background-image:radial-gradient(#b292694c .6px,transparent .9px);--ink:#4a5a52}
+article{background:#faf0d4;border:1.9px solid #657369;border-radius:15px 21px 17px 12px;box-shadow:0 3px #867e64,0 9px 17px #67614425}
+.scene:before{background:linear-gradient(90deg,#faf0d4,transparent 22%)}
+article h2{color:#30494a;font-family:"Songti SC","Noto Serif CJK SC","SimSun","Microsoft YaHei",serif;-webkit-text-stroke:.014em #30494a;text-shadow:0 .035em #c6aa77}
+.cta{background:#a06b4c;border-color:#655946;border-radius:9px 12px 10px 11px;box-shadow:0 3px #7b6652}
+.tags b{background:#f1e2bd;border:1px solid #8f876e;color:#3d554d}
+@media(max-width:680px){.scene:before{background:linear-gradient(0deg,#faf0d4,transparent 18%)}}

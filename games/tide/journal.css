@@ -1,0 +1,74 @@
+/* Field-notebook edition. Color is decoration: prices, seats, and actions still use text. */
+html{--navy:#3c5150;--ink:#263f43;--paper:#faf0d9;--jade:#457875;--orange:#a46b4e;color:var(--ink);background:#d1c3a5}
+body{background-color:#ded1b6;background-image:radial-gradient(ellipse at 70% 0,#fff3d374,transparent 70%),radial-gradient(#614c3620 .6px,transparent .95px),repeating-linear-gradient(4deg,#fff7df37 0 1px,#79674b10 1px 2px,transparent 2px 8px);background-size:auto,7px 7px,auto}
+#postcard,#turn,#bar button,#title header a,#title header button,#feed,#dock,.arena #map,#academy .academyBoard,#academy .academyDesk,#academy .academyTrack,dialog{border-color:#58645a}
+#postcard,#turn,#feed,#dock,dialog,#academy .academyDesk{background:#faf0d9;box-shadow:0 2px #8f816b,0 7px 15px #6f60381c}
+#painting{background:#e8dbbe;border-color:#b0a285}
+#harbour{filter:saturate(.96)}
+#title .logo{top:5.7%;left:7%;right:6%;transform:rotate(-2deg);align-items:flex-start}
+#title .logo span{background:#f5e7c5ad;color:#5b655a;border:1px dashed #827962;letter-spacing:.34em;padding:5px 12px;border-radius:4px 8px 6px 4px;font:850 clamp(11px,1.5vw,17px)/1.4 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",serif}
+#title .logo h1{margin:.055em 0 0;font-size:clamp(50px,7vw,88px);letter-spacing:.02em;line-height:1.13;color:#29454a;font-family:"Songti SC","Noto Serif CJK SC","SimSun","Microsoft YaHei",serif;font-weight:950;paint-order:stroke fill;-webkit-text-stroke:.014em #263e42;text-shadow:1px 2px #fcf1d7bd,0 4px #7b735330}
+#menu{background:radial-gradient(#937b5230 .62px,transparent 1px),linear-gradient(135deg,#fbf2dc,#f4e7c7);background-size:8px 8px,100% 100%}
+.greet small{color:#745749}.greet h2,.turnhead h2,.lessonTitle h2,.head h2{font-family:"Songti SC","Noto Serif CJK SC","SimSun","Microsoft YaHei",serif;letter-spacing:.012em}
+#title header a,#title header button,#bar button,.academyHeader .learnUtility{background:#fcf0d4;border-width:1.45px;border-radius:9px 12px 10px 11px;box-shadow:0 2px #9d8a68}
+#postcard{border-radius:15px 20px 21px 14px;box-shadow:0 3px #8a7b62,0 12px 25px #594a263b}
+.mode,.btn,.daily,.learnAction,.learnSecondary,#turn .answers .btn{border-radius:9px 12px 10px 11px;border:1.7px solid #70695a;box-shadow:0 2px #8c8069,inset 0 2px #fff9e761;background:#fbf2d9}
+.mode{min-height:64px}
+.mode .learnSeal{background:#f3e1b8;border:1px dashed #8e846f;transform:rotate(-5deg);color:#51756f}
+.mode.yellow,.btn.yellow,.learnAction{background:#e9c688;color:#292f2d;border-color:#916e45;box-shadow:0 2px #946e48,inset 0 2px #fff3c77d}
+.mode.teal,.btn.teal{background:#527e77;color:#f7fbef;border-color:#3d635f;box-shadow:0 2px #345e5a}
+.mode.teal small{color:#e6f1e4}.trainingEntry.replay{background:#e3ece0;border-color:#718877;box-shadow:0 2px #728e83}
+.daily{background:#f7ebcf;color:#7a5539;border-style:dashed;box-shadow:none}
+#bar .round{background:#405c5c;color:#fff7df;border-radius:9px 12px 10px 11px}#bar .round em{color:#ffdc98}
+#bar .acting{background:#547c76;color:#fff7ee;border-radius:8px 11px 9px 10px;box-shadow:none}
+#bar .acting.isMine{background:#e9c788;color:#403f34}
+#map{border-radius:16px 13px 19px 15px;background:#c5c9b1;box-shadow:0 3px #847964,0 8px 15px #73664225}
+#map:before{background:repeating-linear-gradient(169deg,#f2ead45f 0 2px,transparent 2px 8px),radial-gradient(#b9c4ab,#8b9d8d)}
+#board{border-radius:6px}
+.person{background:#f9efd6;border:1.7px solid #685f5a;border-radius:9px 11px 9px 12px;box-shadow:0 2px #8a7d65}
+.person canvas{background:color-mix(in srgb,var(--pale) 53%,#e4d0ae);border-radius:8px 7px 8px 10px}
+.person.current{background:#f6e3ad;box-shadow:0 2px #8a7d65,inset 0 0 0 2px #b38b54}
+.person.current:after{background:#9d7447}.topscore{background:#f4e7ca96;border-color:#7d826d;color:#3b5556}
+#feed{background:#ecead2}.cpu-step{background:#ebead5;color:#3c625e;border-color:#b9beab}
+#turn .briefDeal div,.inside .briefDeal div{background:#f4e7c4;border-color:#c9b996}#turn .briefDeal div:nth-child(2),.inside .briefDeal div:nth-child(2){background:#dce7d1;border-color:#b9c7b1}.dealHint{color:#405d56}
+.compactStats .mydata{background:#e3e8d4;color:#3d5f54}#mapInfo .mydata{background:#405b58d9;color:#fff8e6}#mapInfo .mydata b{color:#ffe7a9}
+.stop i{background:color-mix(in srgb,var(--band) 61%,#e1d1a4);color:#263f43}.stop{background:#fcf0d7}
+.head{background:#f1e2bf;border-color:#cfbf9e}.inside .callout{background:#f4e6c6}.row{border-color:#cbbd9f}
+.academyBoard{background:#b4a587}.academyCanvas{background:repeating-linear-gradient(112deg,#f0e7d953 0 2px,transparent 2px 9px),#b3bdad}.academyRoster{background:#e6dcc0}
+.academyTrack{background:#536861!important;box-shadow:0 3px #726f5c!important}.academyTrack .on{background:#e8c785!important;color:#354644}.academyTrack li.checked{background:#627b69;color:#fcf1d8}
+.academyTrack .stepmark{background:#4d625e;border-color:#a4ad95}.academyBalance{background:#fbf3d9;border-color:#a9ad94}.academyBalance.plays{background:#f6e6b1}
+.lessonHint{color:#4b5f52}.choiceNote{background:#e8ebd5;color:#375b58}.lessonReward{background:#f4e0a9}.learnStat{background:#f2e2ba}.learnStat.gain{background:#e1ead5}
+.learnAction:disabled{background:#e7e1d1;border-color:#8b9185;box-shadow:0 2px #8b9185;color:#575e5b}
+.offerTop{background:color-mix(in srgb,var(--band) 65%,#f0e2bd)}
+.moveReceipt{background:#fbf1d4;border-color:#60716a;box-shadow:0 3px #778474,0 7px 22px #50472e38;border-radius:11px 15px 12px 10px}
+.moveReceipt .receiptFacts{background:#e6e9d2}.moveReceipt.tone-rent{border-color:#957454}
+.moveReceipt.tone-chain{background:#f9edc2;border-color:#a08456}.moveReceipt.tone-build .receiptMark{background:#d9e6de}
+@media(max-width:760px),(max-aspect-ratio:10/11){
+ #title .logo{top:5.5%;left:7%}#title .logo h1{font-size:clamp(40px,11vw,65px)}
+ #title .logo span{font-size:clamp(9px,3vw,12px);padding:3px 8px}
+ #title #painting{min-height:0;height:clamp(190px,34dvh,436px)}
+ #menu .mode{min-height:55px}
+}
+@media(orientation:landscape) and (max-height:680px){
+ #title #painting{min-height:336px;height:auto}#menu .mode{min-height:48px}
+ #title .logo h1{font-size:clamp(43px,7vw,78px)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Color fills carry the field notes, with ink used sparingly for labels and contours. */
+html{background:#bbd5cc}
+body{background-color:#bfdad2;background-image:radial-gradient(ellipse at 14% 0,#fbedc8ad,transparent 65%),radial-gradient(#3d746d27 .55px,transparent 1.03px),repeating-linear-gradient(4deg,#fff7df3b 0 1px,#527e7411 1px 2px,transparent 2px 8px);background-size:auto,8px 8px,auto}
+#painting{background:#a7cfc2}
+#menu{background:radial-gradient(#b7883925 .7px,transparent 1px),linear-gradient(140deg,#fff0c8,#faf0db);background-size:9px 9px,100% 100%}
+#postcard:after{content:"";pointer-events:none;width:67px;height:21px;position:absolute;left:19px;top:22px;transform:rotate(-25deg);opacity:.78;background:repeating-linear-gradient(120deg,#f6bc6a 0 6px,#ffe3a0 6px 12px);clip-path:polygon(3% 0,100% 0,95% 100%,0 100%)}
+#title .logo{z-index:1}
+.mode.yellow,.btn.yellow,.learnAction{background:#f4c978;border-color:#a06f49}
+.mode.teal,.btn.teal{background:#39786e;color:#f7fcf3}
+#bar .acting{background:#3d7d73}
+#map{background:#6fa69f;border-color:#4b7976}#map:before{background:repeating-linear-gradient(166deg,#f4f5d83d 0 1px,transparent 1px 10px),radial-gradient(#b6dec4,#649991)}
+#turn,#dock,.academyDesk{background:#fcf0d4}
+#feed{background:#d8ebcf}.cpu-step{background:#e0edcf}
+#bar .round{background:#386769}
+.academyTrack{background:#4c7971!important}.academyCanvas{background:#80aca4}.academyRoster{background:#dfebcf}
+@media(max-width:760px){#postcard:after{left:4px;top:12px;width:39px;height:12px}}
+

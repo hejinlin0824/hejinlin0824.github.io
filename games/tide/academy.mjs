@@ -1,4 +1,4 @@
-import {drawBoard,portrait,shopIcon} from './art.mjs?v=1.2.0';
+import {drawBoard,portrait,shopIcon} from './art.mjs?v=1.3.0';
 import {step,player,price,rent,districts} from './logic.mjs';
 import {first,exam,coachPrepare,learningShops,examShops,quizRest,leasePilot,examLease,bill,buyCompare,improveFirst} from './curriculum.mjs';
 

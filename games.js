@@ -1,4 +1,4 @@
-import {harbour} from './games/tide/art.mjs';
+import {harbour} from './games/tide/art.mjs?v=1.3.0';
 const shelf=[
   {title:'晴港大亨',en:'SUNNY HARBOR',path:'./games/tide/',practice:'#learn',art:harbour,description:'在一座会变天的海岛上，经营你的第一家小店。抢地、竞拍、谈生意，和朋友争一争谁是海湾首富。',tags:['策略棋盘','1–4 人','好友联机']}
 ];
